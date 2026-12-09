@@ -5,7 +5,7 @@ import numpy as np
 
 
 def print_field(width: int, height: int, field: np.array) -> None:
-    os.system("cls")
+    os.system("clear")
     print(width, "x", height)
     for ir, row in enumerate(range(width)):
         print(f"{ir:>3}", end="  ")

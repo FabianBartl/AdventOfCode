@@ -5,7 +5,7 @@ import numpy as np
 
 
 def print_field(row_count: int, col_count: int, field: np.array) -> None:
-    os.system("cls")
+    os.system("clear")
     print(row_count, "x", col_count)
     for row_ind in range(row_count):
         print(f"{row_ind:>3}", end="  ")
