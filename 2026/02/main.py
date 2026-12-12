@@ -58,6 +58,7 @@ def p1_v1(program: str, pattern: str) -> None:
 
 
 
+# something is broken here
 def p2(program: list[str], pattern: list[str]) -> None:
   cycle = itertools.cycle(range(len(pattern)))
   print("program:", "".join(program))
@@ -84,7 +85,7 @@ def p2(program: list[str], pattern: list[str]) -> None:
     show_state(f"{best_wp_dist[0]}: ", "".join(pattern), pos, best_wp_dist[1])
 
   print("actual program:", "".join(actual_program))
-  print("result p1:", pos)
+  print("result p2:", pos)
 
 
 
