@@ -45,17 +45,22 @@ def parse_instruction(instruction: str) -> Callable[[int], tuple[str, int]]:
 
   if (matched := re.match(RE_REMOVE, instruction)):
     return lambda current: (matched.group(0), current // 10)
-  
+
   raise ValueError(f"invalid instruction: {instruction!r}")
 
 
-def exec_instructions(instructions: list[Callable[[int], tuple[str, int]]], start: int) -> tuple[list[str|int], int]:
+
+def exec_instructions(instructions: list[Callable[[int], tuple[str, int]]], start: int, cap: int = False) -> tuple[list[str|int], int]:
   current = start
   history = [start]
   for instruction in instructions:
-    name, current = instruction(current)
-    history.extend((name, current))
+    name, new = instruction(current)
+    if isinstance(cap, int) and new > cap:
+      continue
+    history.extend((name, new))
+    current = new
   return history, current
+
 
 
 def p1(data: set[str]) -> None:
@@ -66,7 +71,7 @@ def p1(data: set[str]) -> None:
   
   for length in range(3):
     for combi in itertools.product(instructions, repeat=length+1):
-      history, result = exec_instructions(combi, start)
+      history, result = exec_instructions(combi, start, False)
       if result not in reachable:
         reachable.add(result)
         histories.append(history)
@@ -80,7 +85,30 @@ def p1(data: set[str]) -> None:
 
 
 
+def p2(data: set[str]) -> None:
+  start = 0
+  cap = 9999  # 4 digits
+  reachable: set[int] = set()
+  instructions = [ parse_instruction(instruction) for instruction in data ]
+  histories = []
+  
+  for length in range(100):
+    for combi in itertools.product(instructions, repeat=length+1):
+      history, result = exec_instructions(combi, start, cap)
+      if result not in reachable:
+        reachable.add(result)
+        histories.append(history)
+  
+  for history in sorted(histories, key=lambda h: h[-1]):
+    result = history[-1]
+    if result != 0:
+      print(f"{result:>4}: {" ".join(filter(lambda h: isinstance(h, str), history))}")
+    
+  print("\nresult p2:", sum(reachable))
+
+
+
 if __name__ == "__main__":
   data = read_input(Path(sys.argv[1]))
-  p1(data)
-  # p2(data)
+  # p1(data)
+  p2(data)

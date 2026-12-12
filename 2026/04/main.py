@@ -72,6 +72,7 @@ def complex_shortest_repetition(barcode: str, with_pbar: bool) -> str:
     if len(repetition_variant) < len(found_repetition):
       found_repetition = repetition_variant
   
+  pbar.close()
   return found_repetition
 
 
