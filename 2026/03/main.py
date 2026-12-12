@@ -32,6 +32,7 @@ def point_in_square(point: tuple[int, int], tl: tuple[int, int], size: int) -> b
   return tlx <= x <= tlx+size and tly <= y <= tly+size
 
 
+
 def show_field(field: np.ndarray, *, corners: Iterable[tuple[int,int]] = None, tl: tuple[int, int] = None, size: int = None) -> None:
   for rownum, row in enumerate(field):
     for colnum, col in enumerate(row):
@@ -62,10 +63,10 @@ def p1(field: np.ndarray, show: bool = True) -> None:
         corner_cells = [ field[c[0]][c[1]] for c in corners ]
         if corner_cells == four_trees:
           total_squares += 1
-        if show and rownum == 0 and colnum == 0:
-          os.system("clear")
-          print(f"\n{size=}")
-          show_field(field, tl=(rownum, colnum), size=size)
+          if show:
+            os.system("clear")
+            print(f"\n{size=}")
+            show_field(field, tl=(rownum, colnum), size=size)
 
   print("result p1:", total_squares)
 
@@ -114,6 +115,6 @@ def p2(field: np.ndarray, show: bool = True) -> None:
 if __name__ == "__main__":
   data = read_input(Path(sys.argv[1]))
   for field in data:
-    # p1(field)
-    p2(field)
+    p1(field)
+    # p2(field)
     print("\n")
