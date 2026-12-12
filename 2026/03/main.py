@@ -34,16 +34,19 @@ def point_in_square(point: tuple[int, int], tl: tuple[int, int], size: int) -> b
 
 
 def show_field(field: np.ndarray, *, corners: Iterable[tuple[int,int]] = None, tl: tuple[int, int] = None, size: int = None) -> None:
+  out = []
   for rownum, row in enumerate(field):
     for colnum, col in enumerate(row):
       highlight = ""
       if corners and (rownum, colnum) in corners \
       or tl and size and point_in_square((rownum, colnum), tl, size):
-        highlight = Back.WHITE+Style.BRIGHT
+        highlight = Back.WHITE
       cell = field[rownum][colnum]
-      style = Fore.GREEN if cell == "#" else Fore.BLACK
-      print(style, highlight, cell, RESET, end="", sep="")
-    print("")
+      style = Back.BLACK
+      cell = "🌲" if cell == "#" else "  "
+      out.extend([style, highlight, cell, RESET])
+    out.append("\n")
+  print("".join(out), flush=True)
 
 
 
@@ -64,7 +67,7 @@ def p1(field: np.ndarray, show: bool = True) -> None:
         if corner_cells == four_trees:
           total_squares += 1
           if show:
-            os.system("clear")
+            #os.system("clear")
             print(f"\n{size=}")
             show_field(field, tl=(rownum, colnum), size=size)
 
@@ -101,7 +104,7 @@ def p2(field: np.ndarray, show: bool = True) -> None:
           if corner_cells == four_trees:
             total_squares += 1
             if show:
-              os.system("clear")
+              #os.system("clear")
               print(f"\n{size=}")
               if rotation == 0:
                 show_field(field, tl=tl, size=size)
