@@ -92,6 +92,7 @@ def p2(data: set[str]) -> None:
   instructions = [ parse_instruction(instruction) for instruction in data ]
   histories = []
   
+  # todo: find efficient solution
   for length in range(100):
     for combi in itertools.product(instructions, repeat=length+1):
       history, result = exec_instructions(combi, start, cap)
