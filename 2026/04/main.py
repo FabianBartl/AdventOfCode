@@ -48,7 +48,7 @@ def trivial_shortest_repetition(barcode: str) -> str:
   return repetition
 
 
-def complex_shortest_repetition(barcode: str) -> str:
+def complex_shortest_repetition(barcode: str, with_pbar: bool) -> str:
   if set(barcode) == {"?"}:
     found_repetition = "r"
     return found_repetition
@@ -61,10 +61,10 @@ def complex_shortest_repetition(barcode: str) -> str:
 
   pbar_total = len(charset)**flexible_chars
   pbar_desc = barcode if len(barcode) <= (bl:=20) else f"{barcode[:bl]}..."
-  # pbar = tqdm(products, total=pbar_total, desc=pbar_desc)
+  pbar = tqdm(products, total=pbar_total, desc=pbar_desc) if with_pbar else products
   
   found_repetition = barcode
-  for combi in products:
+  for combi in pbar:
     barcode_variant = barcode
     for char in combi:
       barcode_variant = barcode_variant.replace("?", char, 1)
@@ -79,15 +79,24 @@ def complex_shortest_repetition(barcode: str) -> str:
 def p1(data: list[str]) -> None:
   total_instructions = 0
   for barcode in data:
-    repetition = complex_shortest_repetition(barcode) if "?" in barcode else trivial_shortest_repetition(barcode)
+    repetition = complex_shortest_repetition(barcode, False) if "?" in barcode else trivial_shortest_repetition(barcode)
     show_barcode(barcode, repetition)
     total_instructions += len(repetition)
 
   print("\nresult p1:", total_instructions)
 
 
+def p2(data: list[str]) -> None:
+  barcode = "".join(data)
+  # this won't work, it's not efficient ...
+  repetition = complex_shortest_repetition(barcode, True)
+  show_barcode(barcode, repetition)
+  print("\nresult p1:", len(repetition))
+
+
 
 if __name__ == "__main__":
   data = read_input(Path(sys.argv[1]))
-  p1(data)
+  # p1(data)
+  p2(data)
   print("\n")
