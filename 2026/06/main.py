@@ -11,15 +11,13 @@ from colorama import Fore, Back, Style, init as colorama_init
 RESET = Fore.RESET + Back.RESET + Style.RESET_ALL
 
 
-EMPTY = -1
-
 
 class Node:
   def __init__(self, id: int, rc: tuple[int,int] = None) -> None:
     self.__id = id
     self.__rc = rc
     self.__neighbors: set[Node] = set()
-    
+  
   def __repr__(self) -> str:
     return f"{__class__.__name__}(id={self.id!r}, rc={self.rc!r}) with neighbors={set(neighbor.id for neighbor in self.neighbors)}"
   def __str__(self) -> str:
@@ -31,6 +29,12 @@ class Node:
       return node.id == self.id
     if isinstance(node, int):
       return node == self.id
+    raise TypeError
+  def __ge__(self, node: Node|int) -> bool:
+    if isinstance(node, Node):
+      return node.id >= self.id
+    if isinstance(node, int):
+      return node >= self.id
     raise TypeError
   
   @property
@@ -63,6 +67,9 @@ class Node:
       neighbor.remove_neighbor(self, update_other=False)
 
 
+SLEEP = 0
+EMPTY = Node(-1)
+
 
 def read_input(file: Path) -> dict[int, set[int]]:
   adjacency_mtx: dict[int, set[int]] = collections.defaultdict(set)
@@ -82,16 +89,16 @@ def read_input(file: Path) -> dict[int, set[int]]:
 
 def show_grid(grid: np.ndarray, *, prefix: str = "", colors: dict[tuple[int,int], str] = {}) -> None:
   out = [f"{prefix}\n"]
-  max_len = len(str(np.max(grid)))
+  max_id_len = max( len(str(cell.id)) for row in grid for cell in row )
   for r, row in enumerate(grid):
     for c, cell in enumerate(row):
-      if cell == EMPTY:
-        cell = "."
+      cell = cell.id if cell != EMPTY else "."
       color = colors.get((r,c), "")
-      out.append(f" {color}{cell:^{max_len}}{RESET} ")
+      out.append(f" {color}{cell:^{max_id_len}}{RESET} ")
     out.append("\n")
   print("".join(out), flush=True)
-  time.sleep(0.01)
+  if SLEEP > 0:
+    time.sleep(SLEEP)
 
 
 
@@ -111,7 +118,7 @@ def next_empty_border_field(grid: np.ndarray, rc: tuple[int, int]) -> Optional[t
 
 def explore_border(adjacency_mtx: dict[int, set[int]]) -> tuple[np.ndarray, Node]:
   size = int(math.sqrt(len(adjacency_mtx)))
-  grid = np.zeros((size, size), dtype=int)
+  grid = np.zeros((size, size), dtype=object)
   grid[grid == 0] = EMPTY
   
   corners = { node_id for node_id, neighbor_ids in adjacency_mtx.items() if len(neighbor_ids) == 2 }
@@ -119,7 +126,7 @@ def explore_border(adjacency_mtx: dict[int, set[int]]) -> tuple[np.ndarray, Node
   border = corners | edges
   
   root_node = Node(list(corners)[0], (0,0))
-  grid[root_node.rc] = root_node.id
+  grid[root_node.rc] = root_node
   visited: set[int] = {root_node}
   current_node = root_node
   
@@ -138,7 +145,7 @@ def explore_border(adjacency_mtx: dict[int, set[int]]) -> tuple[np.ndarray, Node
         neighbor_node = Node(neighbor_id, rc=next_empty_border_field(grid, current_node.rc))
         current_node.add_neighbor(neighbor_node)
         visited.add(neighbor_node.id)
-        grid[neighbor_node.rc] = neighbor_node.id
+        grid[neighbor_node.rc] = neighbor_node
 
         current_node = neighbor_node
         break
@@ -166,6 +173,11 @@ def get_nth_border_node(root_node: Node, nth: int) -> Node:
 
 
 
+def search_node(id: int) -> Node:
+  pass
+
+
+
 def insert_straight_vertical_path(grid: np.ndarray, path: list[Node]) -> None:
   first_node = path[0]
   last_node = path[-1]
@@ -179,10 +191,9 @@ def insert_straight_vertical_path(grid: np.ndarray, path: list[Node]) -> None:
   r,c = first_node.rc
   for node in path:
     if node.rc is None:
-      grid[r,c] = node.id
+      grid[r,c] = node
       node.rc = r,c
     r += 1
-    
     show_grid(grid)
   
   return
@@ -232,7 +243,7 @@ def p1(adjacency_mtx: dict[int, set[int]]) -> None:
   show_grid(grid, prefix=prefix, colors={start_node.rc: Fore.MAGENTA, target_node.rc: Fore.CYAN})
   
   shortest_path = compute_shortest_path(adjacency_mtx, start_node.id, target_node.id)
-  shortest_path_nodes = [start_node] + [ Node(node_id) for node_id in shortest_path[1:-2] ] + [target_node]
+  shortest_path_nodes = [start_node] + [ Node(node_id) for node_id in shortest_path[1:-1] ] + [target_node]
   center_node = shortest_path_nodes[len(shortest_path)//2]
   
   insert_straight_vertical_path(grid, shortest_path_nodes)
